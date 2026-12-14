@@ -347,6 +347,9 @@ isOneToOne: true
 "respond_to_quote":
 { Args: { "p_action": string,"p_name": string,"p_note"?: string,"p_token_hash": string }; Returns: string
                            },
+"save_quotation":
+{ Args: { "p_items": Json,"p_organization_id": string,"p_quotation_id": string,"p_quote": Json }; Returns: string
+                           },
 "send_quotation":
 { Args: { "p_quotation_id": string,"p_send_email"?: boolean,"p_token_hash": string }; Returns: string
                            },
