@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { PageSkeleton } from "@/components/shared/page-skeleton";
 import Link from "next/link";
 import { FileText, Plus } from "lucide-react";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -21,7 +23,15 @@ function monthLabel(month: string, locale: string) {
   return new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, 1)));
 }
 
-export default async function DashboardPage({ searchParams }: PageProps<"/dashboard">) {
+export default function DashboardPage(props: PageProps<"/dashboard">) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <DashboardContent {...props} />
+    </Suspense>
+  );
+}
+
+async function DashboardContent({ searchParams }: PageProps<"/dashboard">) {
   const ctx = await requireOrg();
   const sp = await searchParams;
   const period = resolvePeriod(sp.period);

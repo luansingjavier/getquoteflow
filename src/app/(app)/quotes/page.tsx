@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { PageSkeleton } from "@/components/shared/page-skeleton";
 import Link from "next/link";
 import { FileText, Plus, Search } from "lucide-react";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -16,7 +18,15 @@ import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Quotes" };
 
-export default async function QuotesPage({ searchParams }: PageProps<"/quotes">) {
+export default function QuotesPage(props: PageProps<"/quotes">) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <QuotesContent {...props} />
+    </Suspense>
+  );
+}
+
+async function QuotesContent({ searchParams }: PageProps<"/quotes">) {
   const ctx = await requireOrg();
   const sp = await searchParams;
   const search = typeof sp.q === "string" ? sp.q.slice(0, 80) : "";

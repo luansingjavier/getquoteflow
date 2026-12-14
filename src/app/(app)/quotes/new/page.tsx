@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { PageSkeleton } from "@/components/shared/page-skeleton";
 import Link from "next/link";
 import { Plus, Users } from "lucide-react";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -14,7 +16,15 @@ import { QuoteForm } from "../quote-form";
 
 export const metadata: Metadata = { title: "New quote" };
 
-export default async function NewQuotePage({ searchParams }: PageProps<"/quotes/new">) {
+export default function NewQuotePage(props: PageProps<"/quotes/new">) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <NewQuoteContent {...props} />
+    </Suspense>
+  );
+}
+
+async function NewQuoteContent({ searchParams }: PageProps<"/quotes/new">) {
   const ctx = await requireOrg();
   const sp = await searchParams;
   const customers = await listCustomerOptions(ctx);

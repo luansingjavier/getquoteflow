@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { PageSkeleton } from "@/components/shared/page-skeleton";
 import { notFound, redirect } from "next/navigation";
 import { PageHeader } from "@/components/shared/page-header";
 import { requireOrg } from "@/lib/auth/session";
@@ -14,7 +16,15 @@ export const metadata: Metadata = { title: "Edit quote" };
 
 const fixed2 = (v: number | string) => Number(v).toFixed(2);
 
-export default async function EditQuotePage({ params }: PageProps<"/quotes/[id]/edit">) {
+export default function EditQuotePage(props: PageProps<"/quotes/[id]/edit">) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <EditQuoteContent {...props} />
+    </Suspense>
+  );
+}
+
+async function EditQuoteContent({ params }: PageProps<"/quotes/[id]/edit">) {
   const ctx = await requireOrg();
   const { id } = await params;
   if (!uuidSchema.safeParse(id).success) notFound();

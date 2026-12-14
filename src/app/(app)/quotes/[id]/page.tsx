@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { PageSkeleton } from "@/components/shared/page-skeleton";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Download, Pencil } from "lucide-react";
@@ -38,7 +40,15 @@ const FOLLOW_UP_STATUS: Record<FollowUp["status"], string> = {
   pending: "Scheduled", processing: "Sending", sent: "Sent", failed: "Failed", cancelled: "Cancelled",
 };
 
-export default async function QuotePage({ params }: PageProps<"/quotes/[id]">) {
+export default function QuotePage(props: PageProps<"/quotes/[id]">) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <QuoteContent {...props} />
+    </Suspense>
+  );
+}
+
+async function QuoteContent({ params }: PageProps<"/quotes/[id]">) {
   const ctx = await requireOrg();
   const { id } = await params;
   if (!uuidSchema.safeParse(id).success) notFound();
