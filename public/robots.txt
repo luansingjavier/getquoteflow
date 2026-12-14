@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /q/
+Disallow: /api/
+Disallow: /dashboard
+Disallow: /quotes
+Disallow: /customers
+Disallow: /settings

@@ -311,6 +311,9 @@ isOneToOne: true
 "current_actor":
 { Args: Record<PropertyKey, never>; Returns: Database["public"]['Enums']["event_actor"]
                            },
+"dashboard_metrics":
+{ Args: { "p_organization_id": string,"p_since"?: string }; Returns: Json
+                           },
 "expire_overdue_quotes":
 { Args: Record<PropertyKey, never>; Returns: number
                            },

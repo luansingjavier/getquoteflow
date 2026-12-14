@@ -69,6 +69,34 @@ export async function createTenant(name: string): Promise<TestTenant> {
   };
 }
 
+/** A confirmed, signed-in user with no organization yet. */
+export async function createLooseUser(name: string) {
+  const email = `${name.toLowerCase().replace(/\W+/g, "-")}-${randomUUID().slice(0, 8)}@test.quoteflow.local`;
+  const password = `pw-${randomUUID()}`;
+  const created = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { full_name: name } });
+  if (created.error) throw created.error;
+  users.push(created.data.user.id);
+  const client = createClient<Database>(url, publishableKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const signIn = await client.auth.signInWithPassword({ email, password });
+  if (signIn.error) throw signIn.error;
+  return { client, userId: created.data.user.id, email };
+}
+
+/** The context the app would build for `user` acting inside `tenant`'s organization. */
+export async function contextFor(
+  user: { client: SupabaseClient<Database>; userId: string; email: string },
+  tenant: TestTenant,
+  role: OrgContext["role"],
+): Promise<OrgContext> {
+  const { data } = await admin.from("organizations").select("*").eq("id", tenant.orgId).single();
+  return {
+    supabase: user.client as unknown as OrgContext["supabase"],
+    user: { id: user.userId, email: user.email },
+    organization: data!,
+    role,
+  };
+}
+
 /** An unauthenticated Data API client (publishable key only). */
 export function anonClient(): SupabaseClient<Database> {
   return createClient<Database>(url, publishableKey, { auth: { persistSession: false, autoRefreshToken: false } });

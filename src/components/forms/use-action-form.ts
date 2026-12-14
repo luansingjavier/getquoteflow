@@ -9,15 +9,18 @@ import type { ActionResult } from "@/lib/action-result";
  * pending state, maps server-side field errors back onto the form, and
  * exposes a form-level error message.
  */
-export function useActionForm<V extends FieldValues, T>(
-  form: UseFormReturn<V>,
+export function useActionForm<V extends FieldValues, T, O extends FieldValues = V>(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches react-hook-form's own context default
+  form: UseFormReturn<V, any, O>,
+  // The server re-validates, so the action receives the raw form values.
   action: (values: V) => Promise<ActionResult<T> | void>,
   options: { onSuccess?: (data: T, message?: string) => void } = {},
 ) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
-  const onSubmit = form.handleSubmit((values) => {
+  const onSubmit = form.handleSubmit(() => {
+    const values = form.getValues();
     setError(null);
     startTransition(async () => {
       let result: ActionResult<T> | void;
