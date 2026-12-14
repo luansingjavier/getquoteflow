@@ -1,69 +1,144 @@
-import Image from "next/image";
+import Link from "next/link";
+import { BellRing, FileText, MousePointerClick, Send } from "lucide-react";
+import { Logo } from "@/components/shared/logo";
+import { buttonVariants } from "@/components/ui/button";
+import { PLANS } from "@/lib/domain/plans";
+import { cn } from "@/lib/utils";
 
-export default function Home() {
+const FEATURES = [
+  {
+    icon: FileText,
+    title: "Professional estimates",
+    body: "Build a quote from line items with tax and discounts calculated for you, then export a polished PDF.",
+  },
+  {
+    icon: Send,
+    title: "One link to share",
+    body: "Send customers a secure link. They can review the quote on any device without creating an account.",
+  },
+  {
+    icon: MousePointerClick,
+    title: "Approvals you can see",
+    body: "Know when a quote is viewed, accepted or declined, with a timestamped history for every quote.",
+  },
+  {
+    icon: BellRing,
+    title: "Follow-ups that run themselves",
+    body: "Scheduled reminders nudge customers who have not responded, and stop the moment they do.",
+  },
+];
+
+export default function LandingPage() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <div className="flex min-h-full flex-col bg-background">
+      <header className="border-b border-border">
+        <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between px-4">
+          <Logo />
+          <nav className="flex items-center gap-2">
+            <Link
+              href="/login"
+              className={buttonVariants({ variant: "ghost", size: "lg" })}
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+              Sign in
+            </Link>
+            <Link href="/register" className={buttonVariants({ size: "lg" })}>
+              Get started
+            </Link>
+          </nav>
+        </div>
+      </header>
+
+      <main className="flex-1">
+        <section className="mx-auto w-full max-w-5xl px-4 py-20 text-center sm:py-28">
+          <p className="text-sm font-medium text-primary">
+            Quotation software for small contractors
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+          <h1 className="mx-auto mt-3 max-w-2xl text-4xl font-semibold tracking-tight text-balance text-foreground sm:text-5xl">
+            Turn more quotations into paying customers
+          </h1>
+          <p className="mx-auto mt-5 max-w-xl text-base text-pretty text-muted-foreground">
+            Create professional estimates, share them with a link, track
+            approvals, and follow up on pending quotes — without a
+            construction-management suite you will never finish setting up.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/register"
+              className={cn(buttonVariants({ size: "lg" }), "px-5")}
+            >
+              Create your first quote
+            </Link>
+            <Link
+              href="/login"
+              className={cn(
+                buttonVariants({ variant: "outline", size: "lg" }),
+                "px-5",
+              )}
+            >
+              Sign in
+            </Link>
+          </div>
+        </section>
+
+        <section className="border-y border-border bg-muted/50">
+          <div className="mx-auto grid w-full max-w-5xl gap-6 px-4 py-16 sm:grid-cols-2">
+            {FEATURES.map((feature) => (
+              <div
+                key={feature.title}
+                className="rounded-xl border border-border bg-card p-5"
+              >
+                <feature.icon className="size-5 text-primary" aria-hidden />
+                <h2 className="mt-3 text-sm font-semibold text-foreground">
+                  {feature.title}
+                </h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {feature.body}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="mx-auto w-full max-w-5xl px-4 py-16">
+          <h2 className="text-center text-2xl font-semibold tracking-tight text-foreground">
+            Simple plans
+          </h2>
+          <p className="mt-2 text-center text-sm text-muted-foreground">
+            Early-access pricing. Online checkout is not open yet — create an
+            account and we will be in touch.
+          </p>
+          <div className="mt-8 grid gap-6 sm:grid-cols-3">
+            {PLANS.map((plan) => (
+              <div
+                key={plan.id}
+                className="flex flex-col rounded-xl border border-border bg-card p-5"
+              >
+                <h3 className="text-sm font-semibold text-foreground">
+                  {plan.name}
+                </h3>
+                <p className="mt-2 text-3xl font-semibold tracking-tight text-foreground">
+                  ${plan.priceUsd}
+                  <span className="text-sm font-normal text-muted-foreground">
+                    /month
+                  </span>
+                </p>
+                <ul className="mt-4 space-y-1.5 text-sm text-muted-foreground">
+                  {plan.highlights.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
       </main>
+
+      <footer className="border-t border-border">
+        <div className="mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-6 text-xs text-muted-foreground">
+          <span>QuoteFlow</span>
+          <span>Built for small contracting businesses</span>
+        </div>
+      </footer>
     </div>
   );
 }
