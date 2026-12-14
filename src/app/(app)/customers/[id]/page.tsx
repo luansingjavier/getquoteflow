@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { PageSkeleton } from "@/components/shared/page-skeleton";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FileText, Pencil, Plus } from "lucide-react";
@@ -19,11 +17,7 @@ import { CustomerActions } from "./customer-actions";
 export const metadata: Metadata = { title: "Customer" };
 
 export default function CustomerPage(props: PageProps<"/customers/[id]">) {
-  return (
-    <Suspense fallback={<PageSkeleton />}>
-      <CustomerContent {...props} />
-    </Suspense>
-  );
+  return <CustomerContent {...props} />;
 }
 
 async function CustomerContent({ params }: PageProps<"/customers/[id]">) {

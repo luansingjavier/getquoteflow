@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { PageSkeleton } from "@/components/shared/page-skeleton";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Download, Pencil } from "lucide-react";
@@ -42,11 +40,7 @@ const FOLLOW_UP_STATUS: Record<FollowUp["status"], string> = {
 };
 
 export default function QuotePage(props: PageProps<"/quotes/[id]">) {
-  return (
-    <Suspense fallback={<PageSkeleton />}>
-      <QuoteContent {...props} />
-    </Suspense>
-  );
+  return <QuoteContent {...props} />;
 }
 
 async function QuoteContent({ params }: PageProps<"/quotes/[id]">) {

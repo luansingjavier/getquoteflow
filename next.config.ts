@@ -25,6 +25,12 @@ const nextConfig: NextConfig = {
     ];
   },
   cacheComponents: true,
+  experimental: {
+    // Signed-in pages deliberately wait for their data instead of flashing a
+    // placeholder on every click (see the PendingHint in nav-links.tsx), so
+    // only validate "instant navigation" for routes that opt in.
+    instantInsights: { validationLevel: "manual-warning" },
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {

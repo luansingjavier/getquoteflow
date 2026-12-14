@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { PageSkeleton } from "@/components/shared/page-skeleton";
 import { PageHeader } from "@/components/shared/page-header";
 import { requireOrg } from "@/lib/auth/session";
 import { createCustomerAction } from "../actions";
@@ -9,11 +7,7 @@ import { CustomerForm } from "../customer-form";
 export const metadata: Metadata = { title: "New customer" };
 
 export default function NewCustomerPage() {
-  return (
-    <Suspense fallback={<PageSkeleton />}>
-      <NewCustomerContent />
-    </Suspense>
-  );
+  return <NewCustomerContent />;
 }
 
 async function NewCustomerContent() {

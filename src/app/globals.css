@@ -100,3 +100,10 @@
     @apply font-sans;
   }
 }
+
+/* Reveals an element after its animation delay (used for "still loading" hints). */
+@keyframes qf-fade-in {
+  to {
+    opacity: 1;
+  }
+}

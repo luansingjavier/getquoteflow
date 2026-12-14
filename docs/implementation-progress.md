@@ -62,6 +62,8 @@ Each: what was decided — why — cost if wrong.
 23. **A reminder more than two days overdue is cancelled, not sent,** and nothing is sent for a quote past its valid-until date. — Prevents a burst of stale reminders after an outage or when email is first configured.
 24. **Client IP for rate limiting** comes from the platform header (Vercel) or the last `X-Forwarded-For` hop, never the first. — The first hop is client-controlled. — Assumes exactly one trusted proxy; behind two proxies all clients would share a bucket (see deployment guide).
 
+25. **Signed-in pages wait for their data before appearing,** rather than showing a placeholder on every click. — A per-page placeholder made every navigation flash grey for a quarter of a second, even on revisits. — On a slow connection a click shows only a small spinner on the sidebar link until the page is ready; Next.js "instant navigation" validation is set to opt-in.
+
 ## Final review
 
 One independent whole-branch review was run. No critical findings. Fixed, each with a test that failed first (`tests/db/review-fixes.test.ts`, `tests/unit/client-ip.test.ts`):

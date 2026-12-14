@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { PageSkeleton } from "@/components/shared/page-skeleton";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/shared/page-header";
 import { requireOrg } from "@/lib/auth/session";
@@ -12,11 +10,7 @@ import { CustomerForm } from "../../customer-form";
 export const metadata: Metadata = { title: "Edit customer" };
 
 export default function EditCustomerPage(props: PageProps<"/customers/[id]/edit">) {
-  return (
-    <Suspense fallback={<PageSkeleton />}>
-      <EditCustomerContent {...props} />
-    </Suspense>
-  );
+  return <EditCustomerContent {...props} />;
 }
 
 async function EditCustomerContent({ params }: PageProps<"/customers/[id]/edit">) {

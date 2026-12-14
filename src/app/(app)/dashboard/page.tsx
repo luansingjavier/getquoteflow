@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { PageSkeleton } from "@/components/shared/page-skeleton";
 import Link from "next/link";
 import { FileText, Plus } from "lucide-react";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -25,11 +23,7 @@ function monthLabel(month: string, locale: string) {
 }
 
 export default function DashboardPage(props: PageProps<"/dashboard">) {
-  return (
-    <Suspense fallback={<PageSkeleton />}>
-      <DashboardContent {...props} />
-    </Suspense>
-  );
+  return <DashboardContent {...props} />;
 }
 
 async function DashboardContent({ searchParams }: PageProps<"/dashboard">) {

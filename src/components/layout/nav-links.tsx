@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
+import { Loader2 } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { NAV_ITEMS } from "./nav";
@@ -26,11 +27,24 @@ export function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
           >
             <item.icon className="size-4" aria-hidden />
             {item.label}
+            <PendingHint />
           </Link>
         );
       })}
     </nav>
   );
+}
+
+/**
+ * Pages load their data before they appear (no placeholder flash), so a slow
+ * navigation needs some feedback: a small spinner on the clicked link, shown
+ * only if it takes longer than a moment.
+ */
+function PendingHint() {
+  const { pending } = useLinkStatus();
+  return pending ? (
+    <Loader2 aria-hidden className="ml-auto size-3.5 animate-spin opacity-0 [animation:spin_1s_linear_infinite,qf-fade-in_0s_linear_250ms_forwards]" />
+  ) : null;
 }
 
 /** Static placeholder with identical layout, used as the Suspense fallback. */

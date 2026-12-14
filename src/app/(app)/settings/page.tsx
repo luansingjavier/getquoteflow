@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { PageSkeleton } from "@/components/shared/page-skeleton";
 import type { ReactNode } from "react";
 import { PageHeader } from "@/components/shared/page-header";
 import { signOrganizationRef } from "@/lib/billing/paddle";
@@ -33,11 +31,7 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 export default function SettingsPage() {
-  return (
-    <Suspense fallback={<PageSkeleton />}>
-      <SettingsContent />
-    </Suspense>
-  );
+  return <SettingsContent />;
 }
 
 async function SettingsContent() {
