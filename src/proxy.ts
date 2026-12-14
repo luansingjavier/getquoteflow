@@ -11,6 +11,7 @@ import { NextResponse, type NextRequest } from "next/server";
 const PROTECTED_PREFIXES = [
   "/dashboard",
   "/customers",
+  "/help",
   "/quotes",
   "/settings",
   "/onboarding",

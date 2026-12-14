@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "check": "npm run typecheck && npm run lint && npm run test",
     "smoke": "node --env-file=.env.local scripts/smoke.mjs",
-    "seed:demo": "node --env-file=.env.local scripts/seed-demo.mjs"
+    "seed:demo": "node --env-file=.env.local scripts/seed-demo.mjs",
+    "record:tutorial": "node --env-file=.env.local scripts/record-tutorial.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

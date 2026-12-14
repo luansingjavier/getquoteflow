@@ -20,6 +20,8 @@ npm run seed:demo           # optional: demo workspace + sample quotes (prints t
 
 Sign-up confirmation emails are caught locally by Mailpit at http://127.0.0.1:54324.
 
+The app has a **Help** page (sidebar) with a two-minute video tutorial and written steps. The video is `public/tutorial/quoteflow-tutorial.mp4`.
+
 ## Commands
 
 | Command | What it does |
@@ -31,6 +33,7 @@ Sign-up confirmation emails are caught locally by Mailpit at http://127.0.0.1:54
 | `npm run check` | typecheck + lint + test |
 | `npm run smoke` | End-to-end HTTP walkthrough against a running dev server |
 | `npm run seed:demo` | Demo data in the local database |
+| `npm run record:tutorial` | Re-records the Help page video from the demo workspace (needs Google Chrome; run `seed:demo` first) |
 
 Database tests and scripts refuse to run against a non-local Supabase URL.
 

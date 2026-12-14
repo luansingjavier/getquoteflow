@@ -53,7 +53,12 @@ async function DashboardContent({ searchParams }: PageProps<"/dashboard">) {
           icon={FileText}
           title="Send your first quote"
           description="Add a customer, build a quote and share it with a link. Your numbers will appear here."
-          action={<Link href="/quotes/new" className={buttonVariants()}><Plus aria-hidden /> New quote</Link>}
+          action={
+            <div className="flex flex-wrap justify-center gap-2">
+              <Link href="/quotes/new" className={buttonVariants()}><Plus aria-hidden /> New quote</Link>
+              <Link href="/help" className={buttonVariants({ variant: "outline" })}>Watch the 2-minute tutorial</Link>
+            </div>
+          }
         />
       </div>
     );
