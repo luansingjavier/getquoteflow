@@ -138,7 +138,7 @@ check(r.status === 404, "PDF for an invalid link is 404", `${r.status}`);
 const accepted = await admin.rpc("respond_to_quote", { p_token_hash: tokenHash, p_action: "accepted", p_name: "Casey Customer" });
 check(accepted.data === "accepted", "customer acceptance is recorded", accepted.data);
 p = await page(`/q/${token}`);
-check(p.body.includes("You accepted this quote") && !p.body.includes("Respond to this quote"), "accepted quote shows its outcome and no response form");
+check(p.body.includes("This quote has been accepted") && !p.body.includes("Respond to this quote"), "accepted quote shows its outcome and no response form");
 
 // --- Scheduled job ----------------------------------------------------------------
 r = await get("/api/cron/follow-ups");

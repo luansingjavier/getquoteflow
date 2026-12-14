@@ -40,7 +40,7 @@ async function QuotesContent({ searchParams }: PageProps<"/quotes">) {
       href={{ pathname: "/quotes", query: { ...(search ? { q: search } : {}), ...(value ? { status: value } : {}) } }}
       aria-current={status === value ? "page" : undefined}
       className={cn(
-        "rounded-md px-2.5 py-1 text-sm font-medium whitespace-nowrap",
+        "rounded-md px-2.5 py-1 text-sm font-medium whitespace-nowrap max-md:py-2",
         status === value ? "bg-background text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground",
       )}
     >
@@ -97,7 +97,7 @@ async function QuotesContent({ searchParams }: PageProps<"/quotes">) {
               {quotes.map((q) => (
                 <TableRow key={q.id}>
                   <TableCell>
-                    <Link href={`/quotes/${q.id}`} className="font-medium hover:text-primary hover:underline">{q.number}</Link>
+                    <Link href={`/quotes/${q.id}`} className="inline-block py-1 font-medium hover:text-primary hover:underline">{q.number}</Link>
                     {q.title ? <div className="max-w-56 truncate text-xs text-muted-foreground">{q.title}</div> : null}
                     <div className="text-xs text-muted-foreground sm:hidden">{q.customers.name}</div>
                   </TableCell>

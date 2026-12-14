@@ -1,8 +1,15 @@
-import type { ComponentProps, ReactNode } from "react";
+import { cloneElement, isValidElement, useId, type ComponentProps, type ReactElement, type ReactNode } from "react";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
-/** Label + control + hint/error, wired for screen readers via `id`. */
+/**
+ * Label + control + hint/error, wired for screen readers.
+ *
+ * The control's DOM id is made unique per rendered field. Next.js keeps
+ * previously visited pages mounted (hidden), so two forms with a field called
+ * "notes" can be in the document at once; a plain id would make the label
+ * point at the hidden one.
+ */
 export function Field({
   id,
   label,
@@ -20,21 +27,26 @@ export function Field({
   className?: string;
   children: ReactNode;
 }) {
+  const uid = `${useId()}${id}`;
+  const describedBy = error ? `${uid}-error` : hint ? `${uid}-hint` : undefined;
+  const control = isValidElement(children)
+    ? cloneElement(children as ReactElement<{ id?: string; "aria-describedby"?: string }>, { id: uid, "aria-describedby": describedBy })
+    : children;
   return (
     <div className={cn("space-y-1.5", className)}>
-      <Label htmlFor={id}>
+      <Label htmlFor={uid}>
         {label}
         {optional ? (
           <span className="font-normal text-muted-foreground"> (optional)</span>
         ) : null}
       </Label>
-      {children}
+      {control}
       {error ? (
-        <p id={`${id}-error`} role="alert" className="text-xs text-destructive">
+        <p id={`${uid}-error`} role="alert" className="text-xs text-destructive">
           {error}
         </p>
       ) : hint ? (
-        <p id={`${id}-hint`} className="text-xs text-muted-foreground">
+        <p id={`${uid}-hint`} className="text-xs text-muted-foreground">
           {hint}
         </p>
       ) : null}
@@ -55,7 +67,7 @@ export function NativeSelect({ className, ...props }: ComponentProps<"select">) 
   return (
     <select
       className={cn(
-        "h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none transition-colors",
+        "h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none transition-colors max-md:h-10 max-md:text-base",
         "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
         "disabled:cursor-not-allowed disabled:opacity-50",
         "aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20",

@@ -9,7 +9,8 @@ import { StatusBadge } from "@/components/shared/status-badge";
 import { buttonVariants } from "@/components/ui/button";
 import { requireOrg } from "@/lib/auth/session";
 import { DASHBOARD_PERIODS, resolvePeriod } from "@/lib/domain/dashboard";
-import { formatDateTime, localeFor } from "@/lib/domain/locale";
+import { LocalDateTime } from "@/components/shared/local-date-time";
+import { localeFor } from "@/lib/domain/locale";
 import { formatMoney } from "@/lib/domain/money";
 import { QUOTE_STATUS_LABELS, QUOTE_STATUSES } from "@/lib/domain/quote-status";
 import { getDashboardSummary, listRecentActivity, listRecentQuotes } from "@/lib/services/dashboard";
@@ -90,7 +91,7 @@ async function DashboardContent({ searchParams }: PageProps<"/dashboard">) {
               href={p.id === "all" ? "/dashboard" : `/dashboard?period=${p.id}`}
               aria-current={p.id === period.id ? "page" : undefined}
               className={cn(
-                "rounded-md px-2.5 py-1 text-sm font-medium whitespace-nowrap",
+                "rounded-md px-2.5 py-1 text-sm font-medium whitespace-nowrap max-md:py-2",
                 p.id === period.id ? "bg-background text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground",
               )}
             >
@@ -173,7 +174,7 @@ async function DashboardContent({ searchParams }: PageProps<"/dashboard">) {
               return (
                 <li key={a.id} className="px-5 py-3">
                   <p className="text-sm">{href ? <Link href={href} className="hover:text-primary hover:underline">{a.summary}</Link> : a.summary}</p>
-                  <p className="text-xs text-muted-foreground">{formatDateTime(a.created_at, locale)}</p>
+                  <p className="text-xs text-muted-foreground"><LocalDateTime iso={a.created_at} locale={locale} /></p>
                 </li>
               );
             })}

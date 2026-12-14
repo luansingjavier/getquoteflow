@@ -237,7 +237,8 @@ export async function recordManualResponse(
 ): Promise<void> {
   const { data, error } = await ctx.supabase
     .from("quotations")
-    .update({ status, response_name: note || "Recorded by team" })
+    // No name: it was recorded by the team, not typed by the customer.
+    .update({ status, response_name: note || null })
     .eq("organization_id", ctx.organization.id)
     .eq("id", id)
     .in("status", ["sent", "viewed"])

@@ -8,7 +8,8 @@ import { PageHeader } from "@/components/shared/page-header";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { buttonVariants } from "@/components/ui/button";
 import { requireOrg } from "@/lib/auth/session";
-import { formatDate, formatDateTime, localeFor } from "@/lib/domain/locale";
+import { LocalDateTime } from "@/components/shared/local-date-time";
+import { formatDate, localeFor } from "@/lib/domain/locale";
 import { formatMoney } from "@/lib/domain/money";
 import { trimDecimal } from "@/lib/domain/quote-document";
 import { emailConfig } from "@/lib/env";
@@ -103,8 +104,8 @@ async function QuoteContent({ params }: PageProps<"/quotes/[id]">) {
             {q.status === "accepted" || q.status === "rejected" ? (
               <p className="mt-4 rounded-lg bg-muted px-3 py-2 text-sm">
                 {q.status === "accepted" ? "Accepted" : "Rejected"}
-                {q.response_name ? <> by <span className="font-medium">{q.response_name}</span></> : null}
-                {q.responded_at ? <> on {formatDateTime(q.responded_at, locale)}</> : null}.
+                {q.response_name ? <> by <span className="font-medium">{q.response_name}</span></> : " (recorded by your team)"}
+                {q.responded_at ? <> on <LocalDateTime iso={q.responded_at} locale={locale} /></> : null}.
                 {q.response_note ? <span className="mt-1 block whitespace-pre-wrap text-muted-foreground">“{q.response_note}”</span> : null}
               </p>
             ) : null}
@@ -161,7 +162,7 @@ async function QuoteContent({ params }: PageProps<"/quotes/[id]">) {
               {events.map((event) => (
                 <li key={event.id} className="text-sm">
                   <p>{EVENT_LABELS[event.type] ?? event.type}</p>
-                  <p className="text-xs text-muted-foreground">{ACTOR_LABELS[event.actor]} · {formatDateTime(event.created_at, locale)}</p>
+                  <p className="text-xs text-muted-foreground">{ACTOR_LABELS[event.actor]} · <LocalDateTime iso={event.created_at} locale={locale} /></p>
                 </li>
               ))}
             </ol>
@@ -178,7 +179,8 @@ async function QuoteContent({ params }: PageProps<"/quotes/[id]">) {
                       <span className={f.status === "failed" ? "text-xs font-medium text-destructive" : "text-xs text-muted-foreground"}>{FOLLOW_UP_STATUS[f.status]}</span>
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {f.status === "sent" && f.sent_at ? `Sent ${formatDateTime(f.sent_at, locale)}` : `${f.status === "pending" ? "Due" : "Was due"} ${formatDateTime(f.scheduled_for, locale)}`}
+                      {f.status === "sent" && f.sent_at ? "Sent " : f.status === "pending" ? "Due " : "Was due "}
+                      <LocalDateTime iso={f.status === "sent" && f.sent_at ? f.sent_at : f.scheduled_for} locale={locale} />
                     </p>
                     {f.status === "failed" || (f.status === "pending" && f.last_error) ? (
                       <p className="text-xs text-destructive">Last attempt failed{f.status === "pending" ? "; will retry" : ""}.</p>

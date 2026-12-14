@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
@@ -43,6 +44,15 @@ export function QuoteForm({
   const items = useWatch({ control: form.control, name: "items" }) ?? [];
   const discountType = useWatch({ control: form.control, name: "discountType" });
   const discountValue = useWatch({ control: form.control, name: "discountValue" });
+
+  // Warn before a reload or tab close throws away unsaved edits.
+  const isDirty = form.formState.isDirty;
+  useEffect(() => {
+    if (!isDirty) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [isDirty]);
 
   // Live preview only. The saved totals are always recomputed by the database.
   const totals = calculateQuote(
@@ -143,7 +153,13 @@ export function QuoteForm({
           <h2 id="extras" className="mb-4 text-sm font-semibold">Discount, notes and terms</h2>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field id="discountType" label="Quote discount" error={e.discountType?.message}>
-              <NativeSelect {...fieldAria("discountType", e.discountType?.message)} {...form.register("discountType")}>
+              <NativeSelect {...fieldAria("discountType", e.discountType?.message)} {...form.register("discountType", {
+                // The amount field disappears for "No discount"; clear it so a
+                // leftover invalid value cannot block saving invisibly.
+                onChange: (event) => {
+                  if (event.target.value === "none") form.setValue("discountValue", "0", { shouldValidate: true });
+                },
+              })}>
                 <option value="none">No discount</option>
                 <option value="percent">Percentage</option>
                 <option value="fixed">Fixed amount</option>

@@ -3,7 +3,8 @@ import { Suspense } from "react";
 import { CircleCheck, CircleX, Clock, Download, FileQuestion } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatDate, formatDateTime, localeFor } from "@/lib/domain/locale";
+import { LocalDateTime } from "@/components/shared/local-date-time";
+import { formatDate, localeFor } from "@/lib/domain/locale";
 import { formatMoney } from "@/lib/domain/money";
 import { checkRateLimit, getPublicQuote, recordPublicView } from "@/lib/services/public-quote";
 import { clientIp } from "@/lib/services/request";
@@ -112,12 +113,18 @@ async function PublicQuote({ params }: { params: Promise<{ token: string }> }) {
           {state === "accepted" ? <CircleCheck className="mt-0.5 size-5 shrink-0" aria-hidden /> : state === "rejected" ? <CircleX className="mt-0.5 size-5 shrink-0" aria-hidden /> : <Clock className="mt-0.5 size-5 shrink-0" aria-hidden />}
           <div className="text-sm">
             <p className="font-semibold">
-              {state === "accepted" ? "You accepted this quote" : state === "rejected" ? "This quote was declined" : "This quote has expired"}
+              {state === "accepted" ? "This quote has been accepted" : state === "rejected" ? "This quote was declined" : "This quote has expired"}
             </p>
             <p className="mt-0.5">
-              {state === "expired"
-                ? `It can no longer be accepted online. Contact ${doc.organization.name} for an updated quote.`
-                : `${doc.quote.responseName ? `Recorded for ${doc.quote.responseName}` : "Recorded"}${doc.quote.respondedAt ? ` on ${formatDateTime(doc.quote.respondedAt, locale)}` : ""}. ${state === "accepted" ? `${doc.organization.name} will be in touch about next steps.` : ""}`}
+              {state === "expired" ? (
+                `It can no longer be accepted online. Contact ${doc.organization.name} for an updated quote.`
+              ) : (
+                <>
+                  {doc.quote.responseName ? `Recorded for ${doc.quote.responseName}` : `Recorded by ${doc.organization.name}`}
+                  {doc.quote.respondedAt ? <> on <LocalDateTime iso={doc.quote.respondedAt} locale={locale} /></> : null}.
+                  {state === "accepted" ? ` ${doc.organization.name} will be in touch about next steps.` : ""}
+                </>
+              )}
             </p>
           </div>
         </div>
