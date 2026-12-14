@@ -289,7 +289,7 @@ describe("billing events", () => {
     await apply(evt, "2026-04-01T00:00:00Z", "starter", "active");
     expect(await plan()).toBe("starter");
     await apply(`${evt}_2`, "2026-05-01T00:00:00Z", "starter", "canceled");
-    expect(await plan()).toBe("professional"); // back to early access
+    expect(await plan()).toBe("starter"); // a lapsed subscription never grants more than Starter
     await admin("delete from public.billing_events where id like $1", [`${evt}%`]);
   });
 });

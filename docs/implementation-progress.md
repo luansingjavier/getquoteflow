@@ -19,7 +19,7 @@ Source plan: `QuoteFlow_Claude_Code_Build_Plan.pdf`. Branch: `build/mvp`. Last u
 | 9 | Billing (Paddle) | Boundary done and tested; **disabled**, never run against Paddle | `tests/api/billing` |
 | 10 | Security, QA, deployment docs | Done | this file, README, `docs/deployment.md` |
 
-Final check run: 227 tests in 13 files pass; `tsc --noEmit` clean; ESLint clean; `next build` succeeds; `npm run smoke` passes all checks; desktop and 390px mobile screenshots of every main screen reviewed (no console errors, no horizontal overflow).
+Final check run: 240 tests in 15 files pass; `tsc --noEmit` clean; ESLint clean; `next build` succeeds; `npm run smoke` passes all checks; desktop and 390px mobile screenshots of every main screen reviewed (no console errors, no horizontal overflow).
 
 ## Not verified / not done
 
@@ -43,7 +43,7 @@ Each: what was decided — why — cost if wrong.
 5. **One workspace per user; teammates are added by email and must already have an account.** No invitation emails. — Keeps the MVP small and avoids an unauthenticated invite flow. — Less convenient onboarding of teammates.
 6. **Roles:** owner (everything, team, billing), admin (settings), member (customers and quotes). Members may mark a sent quote accepted/rejected manually. — Plan lists roles without a matrix. — Adjust RLS policies if you want it stricter.
 7. **Customer link token = HMAC-SHA256(`QUOTE_TOKEN_SECRET`, quote id); only its SHA-256 is stored.** — Lets the app show "copy link" at any time without storing a usable token. — Rotating the secret invalidates all links; adds one required env var.
-8. **No subscription = "early access" with Professional limits, never shown as paid.** — The plan forbids faking payment state and requires billing to stay off without credentials, but the app must still be usable. — You must decide how early access ends before charging.
+8. **Never subscribed = "early access" with Professional limits, never shown as paid. A lapsed (cancelled/paused) subscription falls back to Starter limits,** so cancelling can never grant more than was paid for. — The plan forbids faking payment state and requires billing to stay off without credentials, but the app must still be usable. — You must decide how early access ends before charging.
 9. **Plan limits:** Starter 1 user / 20 quotes per month / no reminders; Professional 3 users; Business 10 users; prices $19/$49/$99 from the plan. — "20 quotes" interpreted as per calendar month (UTC). — Easy to change in `plans.ts` and the SQL plan functions (both must match).
 10. **Expiry is by UTC date;** a quote is valid through its expiry date. — No per-organization time zone in the MVP. — A quote can expire up to a day early/late relative to local midnight.
 11. **Scheduled job runs daily by default** (Vercel Hobby limit), every 15 minutes recommended. — Works on a free plan. — On daily schedule a failed email retries the next day.
@@ -58,6 +58,31 @@ Each: what was decided — why — cost if wrong.
 20. **A gap found by tests and fixed:** a workspace could set its logo path to another workspace's file; now blocked by a database constraint (migration `…000800`).
 21. **No CSP header yet.** — Next.js inline scripts and the Paddle overlay need a nonce-based policy that could not be validated without Paddle. — Reduced defence in depth against XSS; React escaping and the absence of `dangerouslySetInnerHTML` remain the primary protection.
 
+22. **Unticking "Email it to the customer" when sending also means no automatic reminders for that quote.** — A user told "no email was sent" should not have the app email their customer three days later. — Users who share links by hand get no reminders; they can be re-enabled per quote only by sending with email.
+23. **A reminder more than two days overdue is cancelled, not sent,** and nothing is sent for a quote past its valid-until date. — Prevents a burst of stale reminders after an outage or when email is first configured.
+24. **Client IP for rate limiting** comes from the platform header (Vercel) or the last `X-Forwarded-For` hop, never the first. — The first hop is client-controlled. — Assumes exactly one trusted proxy; behind two proxies all clients would share a bucket (see deployment guide).
+
+## Final review
+
+One independent whole-branch review was run. No critical findings. Fixed, each with a test that failed first (`tests/db/review-fixes.test.ts`, `tests/unit/client-ip.test.ts`):
+
+- An owner could re-activate a removed member by a direct update, bypassing the seat limit and the one-workspace rule → blocked in the database; one active membership per user is now a unique index.
+- Quote numbers above 9999 were truncated and a rewound counter could block quote creation → numbers are padded not truncated, and used numbers are skipped.
+- Reminders were scheduled even when the sender chose not to email → rulings 22–23.
+- Rate limits trusted the client-controlled first `X-Forwarded-For` hop → ruling 24.
+- A cancelled subscriber got Professional limits → ruling 8.
+
+Known and deferred (minor):
+
+- A member can move their own workspace's quote to sent/accepted through the Data API directly, skipping the send checks and reminders (own tenant only; audit log records it).
+- Quote form: an invalid value left in a hidden discount field can block submit without a visible message.
+- "Mark accepted" by the team shows the customer "Recorded for Recorded by team".
+- The scheduled job processes up to 50 emails sequentially; a very large backlog could exceed the 60 s limit and burn retry attempts.
+- Billing: a late event for an old subscription could overwrite a newer one; the signed workspace reference in a checkout never expires.
+- Saving quote settings from a stale page can rewind the quote counter (harmless now: used numbers are skipped).
+
+Open product questions the review raised (not changed): adding a teammate by email reveals whether that email has an account, and adds them without their consent; opening the customer link by an email scanner counts as "viewed"; quotes can be created for archived customers; deleting drafts frees monthly quota on Starter; editing a customer changes what already-sent quotes display.
+
 ## Changelog
 
 - `ffd4d64` Phase 1 foundation
@@ -66,3 +91,4 @@ Each: what was decided — why — cost if wrong.
 - `4985b14` Phases 4–7: customers UI, quote builder, public page, cron, smoke test
 - `b17ef99` Phases 8–9: dashboard, settings, team, logo upload, Paddle boundary, error pages, headers
 - Phase 10: per-page loading boundaries, demo seed, docs
+- Review fixes: migration `…000900`, client IP handling, plan fallback

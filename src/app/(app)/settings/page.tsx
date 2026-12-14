@@ -51,7 +51,8 @@ async function SettingsContent() {
   // Entitlements mirror public.org_effective_plan(): a live subscription's
   // plan, otherwise early access with Professional limits.
   const subscribed = subscription !== null && ACTIVE_STATUSES.includes(subscription.status) && isPlanId(subscription.plan);
-  const plan = getPlan(subscribed && isPlanId(subscription.plan) ? subscription.plan : "professional");
+  // A lapsed subscription falls back to Starter limits.
+  const plan = getPlan(subscribed && isPlanId(subscription.plan) ? subscription.plan : subscription ? "starter" : "professional");
   const paddle = paddleConfig();
 
   return (
@@ -105,13 +106,17 @@ async function SettingsContent() {
                 {subscription.status === "past_due" ? " Your last payment failed. Update your payment method to keep your plan." : null}
               </p>
             </div>
+          ) : subscription ? (
+            <div>
+              <p className="text-sm font-medium">No active subscription</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Your {isPlanId(subscription.plan) ? getPlan(subscription.plan).name : ""} subscription is {(STATUS_LABEL[subscription.status] ?? subscription.status).toLowerCase()}. You are not being charged. Until you subscribe again, the workspace has Starter limits.
+              </p>
+            </div>
           ) : (
             <div>
               <p className="text-sm font-medium">Early access · no subscription</p>
               <p className="mt-1 text-sm text-muted-foreground">
-                {subscription
-                  ? `Your ${isPlanId(subscription.plan) ? getPlan(subscription.plan).name : ""} subscription is ${(STATUS_LABEL[subscription.status] ?? subscription.status).toLowerCase()}. `
-                  : ""}
                 You are not being charged. Early access includes up to {plan.maxUsers} users, unlimited quotes and automatic reminders.
               </p>
             </div>

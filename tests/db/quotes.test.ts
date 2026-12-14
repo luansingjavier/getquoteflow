@@ -295,8 +295,10 @@ describe("plan limits", () => {
     for (let i = 0; i < 20; i++) await createQuote(o.id, orgS, c, []);
     await expect(createQuote(o.id, orgS, c, [])).rejects.toSatisfy(pgError({ hint: "quote_limit_reached" }));
 
-    // A cancelled subscription falls back to early access.
+    // Cancelling does not lift the limit; only a workspace that never subscribed is in early access.
     await admin("update public.subscriptions set status = 'canceled' where organization_id = $1", [orgS]);
+    await expect(createQuote(o.id, orgS, c, [])).rejects.toSatisfy(pgError({ hint: "quote_limit_reached" }));
+    await admin("delete from public.subscriptions where organization_id = $1", [orgS]);
     await expect(createQuote(o.id, orgS, c, [])).resolves.toBeTypeOf("string");
   });
 });

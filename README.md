@@ -56,7 +56,7 @@ Documented in [.env.example](.env.example).
 - **Quote lifecycle.** `draft → sent → viewed → accepted | rejected | expired`, enforced in the database. Content is frozen once sent. Every change is written to an append-only event log.
 - **Customer links.** `/q/<token>`; the token is an HMAC of the quote id (256 bits). Only its SHA-256 hash is stored. The public page is rendered from an allow-listed document that excludes internal notes and ids, and is rate limited.
 - **Emails and reminders.** Queued in `follow_ups` and sent by `/api/cron/follow-ups` (atomic claim, retries with backoff, provider idempotency key), so a reminder is never sent twice and none is sent after a response or expiry.
-- **Billing.** Plan state changes only from a Paddle webhook with a verified signature. Without a subscription a workspace is in clearly labelled "early access"; nothing in the app fakes a paid state.
+- **Billing.** Plan state changes only from a Paddle webhook with a verified signature. A workspace that has never subscribed is in clearly labelled "early access"; nothing in the app fakes a paid state.
 
 ## Project layout
 

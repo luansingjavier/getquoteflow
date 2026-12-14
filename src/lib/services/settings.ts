@@ -154,6 +154,8 @@ export async function addMember(ctx: OrgContext, email: string, role: "admin" | 
   if (hint === "user_not_found" || hint === "already_member" || hint === "seat_limit_reached" || hint === "forbidden") {
     return hint;
   }
+  // Unique index: the user became a member of a workspace in the meantime.
+  if (error.code === "23505") return "already_member";
   throw new Error(`Failed to add team member: ${error.message}`);
 }
 

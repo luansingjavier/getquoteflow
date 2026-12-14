@@ -22,6 +22,8 @@ Nothing here has been run for you: no hosted project, domain, or provider accoun
    - `SUPABASE_SERVICE_ROLE_KEY` is server-only; never prefix it with `NEXT_PUBLIC_`.
 3. Deploy, then run through "Production checklist" below.
 
+**If you host anywhere other than Vercel:** rate limiting identifies clients by `x-real-ip`, or failing that the last `X-Forwarded-For` entry. Put exactly one reverse proxy in front of the app and make it set one of these; with none, all visitors share one rate-limit bucket.
+
 ## 3. Scheduled job (reminders, expiry)
 
 `vercel.json` schedules `/api/cron/follow-ups` once a day at 13:00 UTC, which fits the Vercel Hobby limit. Vercel sends `Authorization: Bearer $CRON_SECRET` automatically when `CRON_SECRET` is set.
@@ -51,7 +53,7 @@ Billing stays disabled until **all** Paddle variables are set. Do this only afte
 
 What is verified: signature checking, replay window, idempotent and out-of-order event handling, and that a checkout cannot be attached to another workspace (automated tests). **Not verified: the hosted checkout overlay and customer portal against real Paddle**, and the exact event payloads Paddle sends for your account. Prices ($19/$49/$99) are the plan's provisional test prices.
 
-Plan limits are enforced in the database: Starter 1 user and 20 quotes/month, no reminders; Professional 3 users; Business 10 users. A workspace with no live subscription gets Professional limits ("early access"). Decide before launch whether early access should end, and how.
+Plan limits are enforced in the database: Starter 1 user and 20 quotes/month, no reminders; Professional 3 users; Business 10 users. A workspace that has never subscribed gets Professional limits ("early access"); one whose subscription lapsed gets Starter limits. Decide before launch whether early access should end, and how.
 
 ## 6. Backups and recovery
 
