@@ -150,11 +150,11 @@ const cron = await r.json().catch(() => ({}));
 check(r.status === 200 && cron.ok === true, "cron endpoint runs with the secret", JSON.stringify(cron));
 
 // --- Billing boundary + headers -----------------------------------------------------
-r = await fetch(`${APP}/api/webhooks/paddle`, { method: "POST", body: "{}", headers: { "paddle-signature": "ts=1;h1=00" } });
-if (process.env.PADDLE_WEBHOOK_SECRET) check(r.status === 401, "billing webhook rejects a bad signature", `${r.status}`);
+r = await fetch(`${APP}/api/webhooks/stripe`, { method: "POST", body: "{}", headers: { "stripe-signature": "t=1,v1=00" } });
+if (process.env.STRIPE_WEBHOOK_SECRET) check(r.status === 401, "billing webhook rejects a bad signature", `${r.status}`);
 else check(r.status === 503, "billing webhook is disabled while billing is not configured", `${r.status}`);
 p = await page("/settings", cookie);
-if (!process.env.PADDLE_API_KEY) check(p.body.includes("Early access") && p.body.includes("Paid plans are not available yet"), "settings shows early access, with no paid state claimed");
+if (!process.env.STRIPE_SECRET_KEY) check(p.body.includes("Early access") && p.body.includes("Paid plans are not available yet"), "settings shows early access, with no paid state claimed");
 r = await get(`/q/${token}`);
 check(r.headers.get("x-robots-tag")?.includes("noindex") && r.headers.get("referrer-policy") === "no-referrer" && r.headers.get("x-frame-options") === "DENY", "public quote page sends privacy and security headers", JSON.stringify([...r.headers].filter(([k]) => /robots|referrer|frame/.test(k))));
 

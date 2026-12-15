@@ -1,42 +1,44 @@
 import "server-only";
 import type { Json } from "@/lib/database.types";
-import type { PaddleConfig } from "@/lib/env";
+import type { StripeConfig } from "@/lib/env";
 import type { AdminClient } from "@/lib/supabase/admin";
-import { parsePaddleEvent, verifyPaddleSignature } from "./paddle";
+import { ENTITLED_STATUSES, parseStripeEvent, verifyStripeSignature } from "./stripe";
 
 export type WebhookOutcome = { status: number; body: Record<string, unknown> };
 
 /**
- * Handles one Paddle webhook delivery.
+ * Handles one Stripe webhook delivery.
  *
  *  1. verify the signature over the exact raw body (401 otherwise)
  *  2. parse; record the event id exactly once (redelivery is a no-op)
  *  3. resolve the organization: an existing subscription with the same
- *     provider id, else a server-signed reference from the checkout
+ *     provider id, else the workspace id our server put in the metadata
  *  4. apply the state; older events never overwrite newer ones
  *
- * 2xx tells Paddle to stop retrying; 5xx asks it to retry later.
+ * 2xx tells Stripe to stop retrying; 5xx asks it to retry later.
  */
-export async function handlePaddleWebhook(
+export async function handleStripeWebhook(
   rawBody: string,
   signatureHeader: string | null,
-  config: PaddleConfig,
+  config: StripeConfig,
   admin: AdminClient,
   now?: number,
 ): Promise<WebhookOutcome> {
-  if (!verifyPaddleSignature(rawBody, signatureHeader, config.webhookSecret, { now })) {
+  if (!verifyStripeSignature(rawBody, signatureHeader, config.webhookSecret, { now })) {
     return { status: 401, body: { error: "invalid signature" } };
   }
 
-  const event = parsePaddleEvent(rawBody, config.prices);
+  const event = parseStripeEvent(rawBody, config.prices);
   if (event.kind === "invalid") {
-    console.error(`[paddle] rejected webhook: ${event.reason}`);
+    console.error(`[stripe] rejected webhook: ${event.reason}`);
     return { status: 400, body: { error: event.reason } };
   }
 
   const payload = JSON.parse(rawBody) as Json;
 
-  if (event.kind === "ignored") {
+  /** Records the event for audit and idempotency without touching any workspace. */
+  const recordOnly = async (reason?: string): Promise<WebhookOutcome> => {
+    if (reason) console.error(`[stripe] event ${event.eventId} (${event.eventType}) not applied: ${reason}`);
     const { error } = await admin.rpc("apply_subscription_event", {
       p_event_id: event.eventId,
       p_event_type: event.eventType,
@@ -45,17 +47,19 @@ export async function handlePaddleWebhook(
     });
     if (error) return { status: 500, body: { error: "could not record event" } };
     return { status: 200, body: { received: true, applied: false } };
-  }
+  };
+
+  if (event.kind === "ignored") return recordOnly();
+  if (!event.status) return recordOnly("first payment not completed");
 
   // Resolve the organization.
-  let organizationId: string | null = null;
   const existing = await admin
     .from("subscriptions")
     .select("organization_id")
     .eq("provider_subscription_id", event.subscriptionId)
     .maybeSingle();
   if (existing.error) return { status: 500, body: { error: "lookup failed" } };
-  organizationId = existing.data?.organization_id ?? event.verifiedOrganizationId;
+  let organizationId = existing.data?.organization_id ?? event.organizationId;
 
   if (organizationId && !existing.data) {
     const org = await admin.from("organizations").select("id").eq("id", organizationId).maybeSingle();
@@ -63,19 +67,21 @@ export async function handlePaddleWebhook(
     if (!org.data) organizationId = null;
   }
 
-  if (!organizationId || !event.plan) {
-    // Recorded for audit, but no workspace is changed.
-    console.error(
-      `[paddle] event ${event.eventId} (${event.eventType}) not applied: ${!organizationId ? "no verified organization" : "unknown price"}`,
-    );
-    const { error } = await admin.rpc("apply_subscription_event", {
-      p_event_id: event.eventId,
-      p_event_type: event.eventType,
-      p_occurred_at: event.occurredAt,
-      p_payload: payload,
-    });
-    if (error) return { status: 500, body: { error: "could not record event" } };
-    return { status: 200, body: { received: true, applied: false } };
+  if (!organizationId) return recordOnly("no known workspace");
+  if (!event.plan) return recordOnly("unknown price");
+
+  // A workspace holds one subscription row. An event that ends a *different*,
+  // older subscription must not switch off the live one that replaced it.
+  if (!existing.data && !ENTITLED_STATUSES.includes(event.status)) {
+    const current = await admin
+      .from("subscriptions")
+      .select("status, provider_subscription_id")
+      .eq("organization_id", organizationId)
+      .maybeSingle();
+    if (current.error) return { status: 500, body: { error: "lookup failed" } };
+    if (current.data && current.data.provider_subscription_id !== event.subscriptionId && ENTITLED_STATUSES.includes(current.data.status)) {
+      return recordOnly("belongs to an older subscription");
+    }
   }
 
   const { data: fresh, error } = await admin.rpc("apply_subscription_event", {
@@ -92,7 +98,7 @@ export async function handlePaddleWebhook(
     p_cancel_at_period_end: event.cancelAtPeriodEnd,
   });
   if (error) {
-    console.error(`[paddle] could not apply event ${event.eventId}: ${error.message}`);
+    console.error(`[stripe] could not apply event ${event.eventId}: ${error.message}`);
     return { status: 500, body: { error: "could not apply event" } };
   }
   return { status: 200, body: { received: true, applied: fresh === true, duplicate: fresh === false } };

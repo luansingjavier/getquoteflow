@@ -1,10 +1,10 @@
-import { handlePaddleWebhook } from "@/lib/billing/webhook";
-import { paddleConfig } from "@/lib/env";
+import { handleStripeWebhook } from "@/lib/billing/webhook";
+import { stripeConfig } from "@/lib/env";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-/** Paddle Billing webhook endpoint. Disabled (503) until billing is configured. */
+/** Stripe webhook endpoint. Disabled (503) until billing is configured. */
 export async function POST(request: Request) {
-  const config = paddleConfig();
+  const config = stripeConfig();
   if (!config) {
     return Response.json({ error: "billing is not configured" }, { status: 503 });
   }
@@ -13,6 +13,6 @@ export async function POST(request: Request) {
   if (rawBody.length > 1_000_000) {
     return Response.json({ error: "payload too large" }, { status: 413 });
   }
-  const outcome = await handlePaddleWebhook(rawBody, request.headers.get("paddle-signature"), config, createAdminClient());
+  const outcome = await handleStripeWebhook(rawBody, request.headers.get("stripe-signature"), config, createAdminClient());
   return Response.json(outcome.body, { status: outcome.status, headers: { "Cache-Control": "no-store" } });
 }

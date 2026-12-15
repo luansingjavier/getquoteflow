@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { PageHeader } from "@/components/shared/page-header";
-import { signOrganizationRef } from "@/lib/billing/paddle";
 import { isAdminRole, requireOrg } from "@/lib/auth/session";
 import { formatDate, localeFor } from "@/lib/domain/locale";
 import { getPlan, isPlanId, PLANS } from "@/lib/domain/plans";
-import { paddleConfig } from "@/lib/env";
+import { stripeConfig } from "@/lib/env";
 import { logoPublicUrl } from "@/lib/services/logo";
 import { getSubscription, listMembers } from "@/lib/services/settings";
 import { CheckoutButtons, ManageBillingButton } from "./billing-section";
@@ -27,15 +26,18 @@ function Section({ id, title, description, children }: { id: string; title: stri
 
 const ACTIVE_STATUSES = ["trialing", "active", "past_due"];
 const STATUS_LABEL: Record<string, string> = {
-  trialing: "Trial", active: "Active", past_due: "Payment overdue", paused: "Paused", canceled: "Cancelled",
+  trialing: "Trial", active: "Active", past_due: "Payment overdue", paused: "Paused", canceled: "Cancelled", unpaid: "Unpaid",
 };
 
-export default function SettingsPage() {
-  return <SettingsContent />;
+type SettingsProps = { searchParams: Promise<{ billing?: string | string[] }> };
+
+export default function SettingsPage(props: SettingsProps) {
+  return <SettingsContent {...props} />;
 }
 
-async function SettingsContent() {
-  const ctx = await requireOrg();
+async function SettingsContent({ searchParams }: SettingsProps) {
+  const [ctx, sp] = await Promise.all([requireOrg(), searchParams]);
+  const returnedFrom = sp.billing === "success" || sp.billing === "cancelled" ? sp.billing : null;
   const org = ctx.organization;
   const canEdit = isAdminRole(ctx.role);
   const isOwner = ctx.role === "owner";
@@ -47,7 +49,7 @@ async function SettingsContent() {
   const subscribed = subscription !== null && ACTIVE_STATUSES.includes(subscription.status) && isPlanId(subscription.plan);
   // A lapsed subscription falls back to Starter limits.
   const plan = getPlan(subscribed && isPlanId(subscription.plan) ? subscription.plan : subscription ? "starter" : "professional");
-  const paddle = paddleConfig();
+  const stripe = stripeConfig();
 
   return (
     <div className="space-y-8">
@@ -119,7 +121,16 @@ async function SettingsContent() {
             {plan.highlights.map((h) => <li key={h}>{h}</li>)}
           </ul>
 
-          {!paddle ? (
+          {/* Coming back from Checkout proves nothing: the plan above changes only when Stripe's webhook arrives. */}
+          {stripe && returnedFrom === "success" && !subscribed ? (
+            <p role="status" className="rounded-lg bg-muted px-3 py-2 text-sm">
+              Thanks. Your plan will show here once Stripe confirms the payment, usually within a minute. Reload this page to check.
+            </p>
+          ) : stripe && returnedFrom === "cancelled" && !subscribed ? (
+            <p role="status" className="rounded-lg bg-muted px-3 py-2 text-sm">Checkout was cancelled. You have not been charged.</p>
+          ) : null}
+
+          {!stripe ? (
             <p className="rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">
               Paid plans are not available yet. Online billing has not been switched on for this site.
             </p>
@@ -128,17 +139,7 @@ async function SettingsContent() {
           ) : subscribed && subscription.provider_customer_id ? (
             <ManageBillingButton />
           ) : (
-            <CheckoutButtons
-              plans={PLANS.map((p) => ({ id: p.id, name: p.name, price: p.priceUsd }))}
-              config={{
-                environment: paddle.environment,
-                clientToken: paddle.clientToken,
-                prices: paddle.prices,
-                organizationId: org.id,
-                organizationSig: signOrganizationRef(org.id),
-                email: ctx.user.email ?? "",
-              }}
-            />
+            <CheckoutButtons plans={PLANS.map((p) => ({ id: p.id, name: p.name, price: p.priceUsd }))} testMode={stripe.mode === "test"} />
           )}
         </div>
       </Section>

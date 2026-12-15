@@ -57,37 +57,39 @@ export function emailConfig(): EmailConfig | null {
   return { apiKey, from };
 }
 
-export type PaddleConfig = {
-  environment: "sandbox" | "production";
-  apiKey: string;
+export type StripeConfig = {
+  /** From the key: "test" keys never move real money. */
+  mode: "test" | "live";
+  secretKey: string;
   webhookSecret: string;
-  clientToken: string;
   prices: { starter: string; professional: string; business: string };
 };
 
-/** Billing is enabled only when every Paddle variable is present. */
-export function paddleConfig(): PaddleConfig | null {
+/**
+ * Billing is enabled only when every Stripe variable is present and the key
+ * is a secret (or restricted) key. Anything else leaves billing switched off.
+ */
+export function stripeConfig(): StripeConfig | null {
   const e = process.env;
-  const environment = e.PADDLE_ENVIRONMENT === "production" ? "production" : "sandbox";
+  const key = e.STRIPE_SECRET_KEY ?? "";
+  const match = /^(?:sk|rk)_(test|live)_/.exec(key);
   if (
-    !e.PADDLE_API_KEY ||
-    !e.PADDLE_WEBHOOK_SECRET ||
-    !e.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN ||
-    !e.PADDLE_PRICE_STARTER ||
-    !e.PADDLE_PRICE_PROFESSIONAL ||
-    !e.PADDLE_PRICE_BUSINESS
+    !match ||
+    !e.STRIPE_WEBHOOK_SECRET ||
+    !e.STRIPE_PRICE_STARTER ||
+    !e.STRIPE_PRICE_PROFESSIONAL ||
+    !e.STRIPE_PRICE_BUSINESS
   ) {
     return null;
   }
   return {
-    environment,
-    apiKey: e.PADDLE_API_KEY,
-    webhookSecret: e.PADDLE_WEBHOOK_SECRET,
-    clientToken: e.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN,
+    mode: match[1] as "test" | "live",
+    secretKey: key,
+    webhookSecret: e.STRIPE_WEBHOOK_SECRET,
     prices: {
-      starter: e.PADDLE_PRICE_STARTER,
-      professional: e.PADDLE_PRICE_PROFESSIONAL,
-      business: e.PADDLE_PRICE_BUSINESS,
+      starter: e.STRIPE_PRICE_STARTER,
+      professional: e.STRIPE_PRICE_PROFESSIONAL,
+      business: e.STRIPE_PRICE_BUSINESS,
     },
   };
 }

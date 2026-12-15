@@ -2,7 +2,7 @@
 
 Quotation software for small contractors: create a quote, send it as a link and PDF, let the customer accept or decline online, follow up automatically, and track quote value and conversion.
 
-Multi-tenant SaaS built with Next.js (App Router, TypeScript strict), Tailwind + shadcn/ui, Supabase (Postgres, Auth, Storage), Zod, React Hook Form, Recharts, @react-pdf/renderer, Resend and Paddle.
+Multi-tenant SaaS built with Next.js (App Router, TypeScript strict), Tailwind + shadcn/ui, Supabase (Postgres, Auth, Storage), Zod, React Hook Form, Recharts, @react-pdf/renderer, Resend and Stripe.
 
 **Status:** MVP feature-complete and tested locally. Email sending and billing are implemented behind integration boundaries and are **off until you add credentials**; neither has been exercised against the real provider. See [docs/implementation-progress.md](docs/implementation-progress.md) for exactly what is and is not verified.
 
@@ -49,7 +49,7 @@ Documented in [.env.example](.env.example).
 | `QUOTE_TOKEN_SECRET` | yes | ≥32 random chars. Derives customer link tokens. **Rotating it invalidates every sent link.** |
 | `CRON_SECRET` | for reminders | Bearer secret for `/api/cron/follow-ups` |
 | `RESEND_API_KEY`, `EMAIL_FROM` | for email | Without them no email is sent; quotes are shared by link |
-| `PADDLE_*`, `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN` | for billing | Without all of them billing is disabled and the webhook returns 503 |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_*` | for billing | Without all of them billing is disabled and the webhook returns 503 |
 | `TEST_DATABASE_URL` | tests | Defaults to the local stack |
 
 ## How it works
@@ -59,7 +59,7 @@ Documented in [.env.example](.env.example).
 - **Quote lifecycle.** `draft → sent → viewed → accepted | rejected | expired`, enforced in the database. Content is frozen once sent. Every change is written to an append-only event log.
 - **Customer links.** `/q/<token>`; the token is an HMAC of the quote id (256 bits). Only its SHA-256 hash is stored. The public page is rendered from an allow-listed document that excludes internal notes and ids, and is rate limited.
 - **Emails and reminders.** Queued in `follow_ups` and sent by `/api/cron/follow-ups` (atomic claim, retries with backoff, provider idempotency key), so a reminder is never sent twice and none is sent after a response or expiry.
-- **Billing.** Plan state changes only from a Paddle webhook with a verified signature. A workspace that has never subscribed is in clearly labelled "early access"; nothing in the app fakes a paid state.
+- **Billing.** Plan state changes only from a Stripe webhook with a verified signature. A workspace that has never subscribed is in clearly labelled "early access"; nothing in the app fakes a paid state.
 
 ## Project layout
 
@@ -67,7 +67,7 @@ Documented in [.env.example](.env.example).
 src/app            routes: (auth), (app) dashboard/quotes/customers/settings, q/[token], api
 src/lib/domain     pure business rules (money, statuses, plans, tokens)
 src/lib/services   data access used by Server Actions and routes
-src/lib/billing    Paddle boundary        src/lib/email, src/lib/pdf
+src/lib/billing    Stripe boundary        src/lib/email, src/lib/pdf
 supabase/migrations  schema, triggers, RLS, workflows
 tests/unit, tests/db, tests/api   scripts/smoke.mjs
 ```

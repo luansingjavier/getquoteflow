@@ -1,11 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createPortalSessionUrl } from "@/lib/billing/paddle";
+import { createCheckoutSessionUrl, createPortalSessionUrl, ENTITLED_STATUSES } from "@/lib/billing/stripe";
 import { fail, ok, validationFailure, type ActionResult } from "@/lib/action-result";
 import { getOrgContextForAction, isAdminRole } from "@/lib/auth/session";
 import { MAX_LOGO_BYTES } from "@/lib/domain/image";
-import { paddleConfig } from "@/lib/env";
+import { isPlanId } from "@/lib/domain/plans";
+import { appUrl, stripeConfig } from "@/lib/env";
 import {
   addMember, getSubscription, removeLogo, removeMember, setMemberRole, updateOrganizationProfile,
   updateQuoteSettings, uploadLogo,
@@ -114,18 +115,52 @@ export async function removeMemberAction(membershipId: unknown): Promise<ActionR
   return ok(undefined, "Team member removed.");
 }
 
-/** Returns a Paddle customer-portal URL for the workspace's own subscription. */
+const BILLING_OFF = "Billing is not enabled.";
+
+/**
+ * Starts a Stripe Checkout for the chosen plan and returns its URL. Paying
+ * does not change the plan here: only Stripe's signed webhook does.
+ */
+export async function startCheckoutAction(plan: unknown): Promise<ActionResult<{ url: string }>> {
+  const ctx = await getOrgContextForAction();
+  if (!ctx) return fail(SESSION_EXPIRED);
+  if (ctx.role !== "owner") return fail("Only an owner can manage billing.");
+  const config = stripeConfig();
+  if (!config) return fail(BILLING_OFF);
+  if (!isPlanId(plan)) return fail("Choose one of the listed plans.");
+
+  const subscription = await getSubscription(ctx);
+  if (subscription && ENTITLED_STATUSES.includes(subscription.status)) {
+    return fail("This workspace already has a subscription. Use Manage billing to change it.");
+  }
+  try {
+    const url = await createCheckoutSessionUrl(config, {
+      priceId: config.prices[plan],
+      organizationId: ctx.organization.id,
+      customerId: subscription?.provider_customer_id ?? null,
+      email: ctx.user.email ?? "",
+      successUrl: `${appUrl()}/settings?billing=success#billing`,
+      cancelUrl: `${appUrl()}/settings?billing=cancelled#billing`,
+    });
+    return ok({ url });
+  } catch (e) {
+    console.error("[billing] checkout session failed:", e instanceof Error ? e.message : e);
+    return fail("Checkout is unavailable right now. Please try again shortly.");
+  }
+}
+
+/** Returns a Stripe customer-portal URL for the workspace's own subscription. */
 export async function billingPortalAction(): Promise<ActionResult<{ url: string }>> {
   const ctx = await getOrgContextForAction();
   if (!ctx) return fail(SESSION_EXPIRED);
   if (ctx.role !== "owner") return fail("Only an owner can manage billing.");
-  const config = paddleConfig();
-  if (!config) return fail("Billing is not enabled.");
+  const config = stripeConfig();
+  if (!config) return fail(BILLING_OFF);
 
   const subscription = await getSubscription(ctx);
   if (!subscription?.provider_customer_id) return fail("This workspace has no subscription to manage.");
   try {
-    const url = await createPortalSessionUrl(config, subscription.provider_customer_id, subscription.provider_subscription_id);
+    const url = await createPortalSessionUrl(config, subscription.provider_customer_id, `${appUrl()}/settings#billing`);
     return ok({ url });
   } catch (e) {
     console.error("[billing] portal session failed:", e instanceof Error ? e.message : e);

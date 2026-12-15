@@ -41,17 +41,23 @@ Nothing here has been run for you: no hosted project, domain, or provider accoun
 
 Until these are set the app sends nothing and tells the user to share the link instead.
 
-## 5. Billing (Paddle)
+## 5. Billing (Stripe)
 
-Billing stays disabled until **all** Paddle variables are set. Do this only after Paddle has approved your account and domain.
+Billing stays disabled until **all** Stripe variables are set: Settings shows "Paid plans are not available yet" and the webhook answers 503. Start in Stripe **test mode**.
 
-1. In Paddle (sandbox first): create three monthly prices and set `PADDLE_PRICE_STARTER`, `PADDLE_PRICE_PROFESSIONAL`, `PADDLE_PRICE_BUSINESS`.
-2. Create a client-side token → `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN`; an API key → `PADDLE_API_KEY`.
-3. Add a notification destination `https://<domain>/api/webhooks/paddle` subscribed to all `subscription.*` events; put its secret in `PADDLE_WEBHOOK_SECRET`.
-4. Set `PADDLE_ENVIRONMENT=sandbox`, deploy, and test with Paddle's test cards: subscribe, upgrade, fail a payment, cancel. After each, check Settings → Plan and billing and the `subscriptions` and `billing_events` tables.
-5. Only then switch to production keys and `PADDLE_ENVIRONMENT=production`.
+1. In Stripe (test mode): create one product per plan, each with a **monthly recurring** price, and copy the price ids (`price_…`) into `STRIPE_PRICE_STARTER`, `STRIPE_PRICE_PROFESSIONAL`, `STRIPE_PRICE_BUSINESS`.
+2. Developers → API keys: put the secret key (`sk_test_…`) in `STRIPE_SECRET_KEY`. It is used only on the server; no publishable key is needed because checkout is Stripe's hosted page.
+3. Developers → Webhooks: add the endpoint `https://<domain>/api/webhooks/stripe` with the events `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `customer.subscription.paused` and `customer.subscription.resumed`. Put its signing secret (`whsec_…`) in `STRIPE_WEBHOOK_SECRET`.
+4. Settings → Billing → Customer portal: switch the portal on and choose what customers may do (update card, cancel, switch between the three prices). "Manage billing" fails until the portal is configured.
+5. Make sure `NEXT_PUBLIC_APP_URL` is the public URL: Stripe sends people back to `<app url>/settings`.
+6. Deploy and test with Stripe's test cards: subscribe, change plan in the portal, fail a payment, cancel. After each, check Settings → Plan and billing and the `subscriptions` and `billing_events` tables.
+7. Only then repeat steps 1–4 in live mode and switch to the live key, live price ids and the live endpoint's signing secret.
 
-What is verified: signature checking, replay window, idempotent and out-of-order event handling, and that a checkout cannot be attached to another workspace (automated tests). **Not verified: the hosted checkout overlay and customer portal against real Paddle**, and the exact event payloads Paddle sends for your account. Prices ($19/$49/$99) are the plan's provisional test prices.
+To try webhooks on your machine: `stripe listen --forward-to localhost:3000/api/webhooks/stripe` (Stripe CLI) prints a signing secret to use as `STRIPE_WEBHOOK_SECRET` in `.env.local`.
+
+How it works: an owner clicks Subscribe, the server creates a Checkout session that carries the workspace id in the subscription's metadata, and the browser is sent to Stripe. Coming back from Stripe changes nothing; the plan changes only when a webhook with a valid signature arrives. A subscription whose first payment never completed is ignored. `unpaid`, `paused` and `canceled` drop the workspace to Starter limits.
+
+What is verified: signature checking, replay window, idempotent and out-of-order event handling, the request sent to Stripe (against a fake), and the Settings screen for each state using locally signed events. **Not verified: anything against real Stripe** — the hosted checkout, the customer portal, and the exact event payloads Stripe sends for your account and API version. Treat the first test-mode subscription as the real test. Prices ($19/$49/$99) are the plan's provisional test prices and are displayed from the app's plan list, so keep them equal to the Stripe prices.
 
 Plan limits are enforced in the database: Starter 1 user and 20 quotes/month, no reminders; Professional 3 users; Business 10 users. A workspace that has never subscribed gets Professional limits ("early access"); one whose subscription lapsed gets Starter limits. Decide before launch whether early access should end, and how.
 
@@ -68,10 +74,10 @@ Not set up. Recommended minimum:
 
 - Error tracking (e.g. Sentry) for the Next.js app.
 - An alert when `/api/cron/follow-ups` returns non-200 or has not run in 26 hours.
-- A periodic query for stuck work: `select count(*) from follow_ups where status = 'failed'` and for `billing_events` that were recorded but not applied (logged as `[paddle] … not applied`).
+- A periodic query for stuck work: `select count(*) from follow_ups where status = 'failed'` and for `billing_events` that were recorded but not applied (logged as `[stripe] … not applied`).
 - Uptime check on `/login`.
 
-Server logs use the prefixes `[cron]`, `[paddle]`, `[billing]`, `[public-quote]`, `[email]`.
+Server logs use the prefixes `[cron]`, `[stripe]`, `[billing]`, `[public-quote]`, `[email]`.
 
 ## 8. Production checklist
 
@@ -84,6 +90,6 @@ Server logs use the prefixes `[cron]`, `[paddle]`, `[billing]`, `[public-quote]`
 - [ ] A second account cannot see the first account's data
 - [ ] Cron endpoint: 401 without the secret, 200 with it
 - [ ] Real email received (if enabled)
-- [ ] Paddle sandbox round trip (if enabled)
+- [ ] Stripe test-mode round trip (if enabled)
 - [ ] Privacy policy and terms pages published (not included in this build)
 - [ ] Backups enabled and a restore tested
