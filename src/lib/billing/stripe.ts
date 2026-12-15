@@ -169,10 +169,11 @@ async function postForm(
     signal: AbortSignal.timeout(10_000),
   });
   if (!response.ok) {
-    const detail = (await response.json().catch(() => null)) as { error?: { code?: string; type?: string } } | null;
-    // Stripe's code/type only: never the request, which carries the key.
+    const detail = (await response.json().catch(() => null)) as { error?: { code?: string; type?: string; message?: string } } | null;
+    // Stripe's own explanation, for the server log only. Never the request, which carries the key.
     const code = detail?.error?.code ?? detail?.error?.type;
-    throw new Error(`Stripe ${what} failed with status ${response.status}${code ? ` (${String(code).slice(0, 80)})` : ""}`);
+    const message = typeof detail?.error?.message === "string" ? detail.error.message.slice(0, 400) : "";
+    throw new Error(`Stripe ${what} failed with status ${response.status}${code ? ` (${String(code).slice(0, 80)})` : ""}${message ? `: ${message}` : ""}`);
   }
   const body = (await response.json().catch(() => null)) as { url?: unknown } | null;
   const url = body?.url;

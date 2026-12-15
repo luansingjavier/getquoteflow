@@ -46,6 +46,7 @@ Until these are set the app sends nothing and tells the user to share the link i
 Billing stays disabled until **all** Stripe variables are set: Settings shows "Paid plans are not available yet" and the webhook answers 503. Start in Stripe **test mode**.
 
 1. In Stripe (test mode): create one product per plan, each with a **monthly recurring** price, and copy the price ids (`price_…`) into `STRIPE_PRICE_STARTER`, `STRIPE_PRICE_PROFESSIONAL`, `STRIPE_PRICE_BUSINESS`.
+   If your Stripe account has **Managed Payments** on (Stripe acts as the seller and handles sales tax), every product also needs a tax category, or checkout is refused. For this app use "Software as a service (SaaS) - business use" (`txcd_10103001`).
 2. Developers → API keys: put the secret key (`sk_test_…`) in `STRIPE_SECRET_KEY`. It is used only on the server; no publishable key is needed because checkout is Stripe's hosted page.
 3. Developers → Webhooks: add the endpoint `https://<domain>/api/webhooks/stripe` with the events `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `customer.subscription.paused` and `customer.subscription.resumed`. Put its signing secret (`whsec_…`) in `STRIPE_WEBHOOK_SECRET`.
 4. Settings → Billing → Customer portal: switch the portal on and choose what customers may do (update card, cancel, switch between the three prices). "Manage billing" fails until the portal is configured.
