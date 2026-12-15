@@ -24,7 +24,7 @@ export default function PublicQuotePage({ params }: PageProps<"/q/[token]">) {
         <Suspense fallback={<Skeleton className="h-[32rem] w-full rounded-xl" />}>
           <PublicQuote params={params} />
         </Suspense>
-        <p className="mt-6 text-center text-xs text-muted-foreground">Powered by QuoteFlow</p>
+        <p className="mt-6 text-center text-xs text-muted-foreground">Powered by GetQuoteFlow</p>
       </div>
     </div>
   );

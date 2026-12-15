@@ -1,6 +1,6 @@
 # Implementation progress
 
-Source plan: `QuoteFlow_Claude_Code_Build_Plan.pdf`. Branch: `build/mvp`. Last updated 2026-12-15.
+Source plan: `GetQuoteFlow_Claude_Code_Build_Plan.pdf`. Branch: `build/mvp`. Last updated 2026-12-15.
 
 "Tested" below means an automated test or the smoke script ran and passed in this build, against the **local** Supabase stack. Nothing has been deployed or run against hosted services.
 

@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Help" };
 const STEPS: { title: string; body: string; href?: string; link?: string }[] = [
   {
     title: "Add a customer",
-    body: "Go to Customers and choose New customer. Only the name is required; add an email if you want QuoteFlow to email quotes and reminders for you.",
+    body: "Go to Customers and choose New customer. Only the name is required; add an email if you want GetQuoteFlow to email quotes and reminders for you.",
     href: "/customers/new",
     link: "Add a customer",
   },
@@ -19,7 +19,7 @@ const STEPS: { title: string; body: string; href?: string; link?: string }[] = [
   },
   {
     title: "Send it",
-    body: "Open the draft and choose Send. This creates a private link for your customer and locks the quote so it cannot change after they see it. Copy the link and share it by text or email, or let QuoteFlow email it with the PDF attached when email is set up.",
+    body: "Open the draft and choose Send. This creates a private link for your customer and locks the quote so it cannot change after they see it. Copy the link and share it by text or email, or let GetQuoteFlow email it with the PDF attached when email is set up.",
   },
   {
     title: "Your customer responds",
@@ -43,7 +43,7 @@ const STEPS: { title: string; body: string; href?: string; link?: string }[] = [
 export default function HelpPage() {
   return (
     <div className="space-y-6">
-      <PageHeader title="Help" description="A two-minute tour of QuoteFlow, from first customer to accepted quote." />
+      <PageHeader title="Help" description="A two-minute tour of GetQuoteFlow, from first customer to accepted quote." />
 
       <section aria-labelledby="video" className="overflow-hidden rounded-xl border border-border bg-card">
         <h2 id="video" className="border-b border-border px-5 py-3 text-sm font-semibold">Video tutorial</h2>

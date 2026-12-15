@@ -54,7 +54,7 @@ function layout(doc: QuoteDocument, heading: string, intro: string, publicUrl: s
       <p style="margin:12px 0 0;font-size:12px;line-height:1.5;color:#94a3b8;word-break:break-all;">If the button does not work, copy this link: ${e(publicUrl)}</p>
     </td></tr>
   </table>
-  <p style="max-width:520px;margin:16px auto 0;font-size:12px;color:#94a3b8;text-align:center;">Sent by ${e(doc.organization.name)} using QuoteFlow.</p>
+  <p style="max-width:520px;margin:16px auto 0;font-size:12px;color:#94a3b8;text-align:center;">Sent by ${e(doc.organization.name)} using GetQuoteFlow.</p>
 </body>
 </html>`;
 }

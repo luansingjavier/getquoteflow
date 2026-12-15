@@ -228,7 +228,7 @@ export function TeamSection({
         <form onSubmit={onSubmit} noValidate className="space-y-3">
           <FormError message={error} />
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-            <Field id="member-email" label="Add a teammate by email" error={e.email?.message} hint="They need a QuoteFlow account first." className="flex-1">
+            <Field id="member-email" label="Add a teammate by email" error={e.email?.message} hint="They need a GetQuoteFlow account first." className="flex-1">
               <Input type="email" autoComplete="off" disabled={full} {...fieldAria("member-email", e.email?.message, "x")} {...form.register("email")} />
             </Field>
             <Field id="member-role" label="Role" className="sm:w-32">

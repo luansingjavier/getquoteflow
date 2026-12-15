@@ -15,11 +15,11 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "QuoteFlow — Turn more quotations into paying customers",
-    template: "%s · QuoteFlow",
+    default: "GetQuoteFlow — Turn more quotations into paying customers",
+    template: "%s · GetQuoteFlow",
   },
   description:
-    "QuoteFlow helps small contractors create professional estimates, share them with customers, track approvals, and follow up on pending quotations.",
+    "GetQuoteFlow helps small contractors create professional estimates, share them with customers, track approvals, and follow up on pending quotations.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

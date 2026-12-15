@@ -1,4 +1,4 @@
-# QuoteFlow
+# GetQuoteFlow
 
 Quotation software for small contractors: create a quote, send it as a link and PDF, let the customer accept or decline online, follow up automatically, and track quote value and conversion.
 

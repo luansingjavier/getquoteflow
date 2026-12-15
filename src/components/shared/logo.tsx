@@ -12,9 +12,9 @@ export function Logo({ className }: { className?: string }) {
         aria-hidden
         className="flex size-7 items-center justify-center rounded-md bg-primary text-xs font-bold text-primary-foreground"
       >
-        Q
+        G
       </span>
-      QuoteFlow
+      GetQuoteFlow
     </span>
   );
 }

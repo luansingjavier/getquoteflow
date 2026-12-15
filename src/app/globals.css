@@ -51,7 +51,7 @@
 }
 
 :root {
-  /* QuoteFlow design tokens: white / light-gray surfaces, navy text, restrained blue accent */
+  /* GetQuoteFlow design tokens: white / light-gray surfaces, navy text, restrained blue accent */
   --background: oklch(1 0 0);
   --foreground: oklch(0.21 0.04 265);
   --card: oklch(1 0 0);

@@ -135,7 +135,7 @@ export default function LandingPage() {
 
       <footer className="border-t border-border">
         <div className="mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-6 text-xs text-muted-foreground">
-          <span>QuoteFlow</span>
+          <span>GetQuoteFlow</span>
           <span>Built for small contracting businesses</span>
         </div>
       </footer>

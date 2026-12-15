@@ -130,7 +130,7 @@ await caption("Check the draft. You can still edit it, or download the PDF. When
 await click("text=Send", 0, 1200);
 await caption("Sending creates a private link for your customer. After this the quote is locked.", 2600);
 await click("text=Send quote", 0, 2800);
-await caption("Copy the link and share it by text or email. With email set up, QuoteFlow sends it for you.", 1200);
+await caption("Copy the link and share it by text or email. With email set up, GetQuoteFlow sends it for you.", 1200);
 await click("text=Copy link", 0, 1600);
 await click("text=Done", 0, 2200);
 
@@ -145,7 +145,7 @@ await click("text=Accept quote", 0, 3200);
 await scrollTo(0);
 await caption("Their answer is recorded with their name and the time.", 2800);
 
-await caption("Back in QuoteFlow, the quote shows as accepted, with a full history.", 0);
+await caption("Back in GetQuoteFlow, the quote shows as accepted, with a full history.", 0);
 await go(`/quotes/${quoteId}`, 3800);
 await caption("The Quotes list tracks every quote. Filter by status to see what is still waiting.", 600);
 await click('nav a[href="/quotes"]', 0, 2200);
@@ -174,13 +174,13 @@ writeFileSync(join(work, "index.html"), `<!doctype html><canvas id="c" width="${
   const ctx = document.getElementById("c").getContext("2d");
   const bitmaps = []; for (const f of m.frames) bitmaps.push(await createImageBitmap(await (await fetch(f.file)).blob()));
   const card = (title, sub) => { ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 0, m.W, m.H); ctx.fillStyle = "#2563eb"; ctx.beginPath(); ctx.roundRect(m.W / 2 - 34, 210, 68, 68, 16); ctx.fill(); ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.font = "700 36px system-ui"; ctx.fillText("Q", m.W / 2, 257); ctx.font = "600 46px system-ui"; ctx.fillText(title, m.W / 2, 350); ctx.fillStyle = "#94a3b8"; ctx.font = "400 24px system-ui"; ctx.fillText(sub, m.W / 2, 396); };
-  card("How to use QuoteFlow", "From first customer to accepted quote in about two minutes");
+  card("How to use GetQuoteFlow", "From first customer to accepted quote in about two minutes");
   const stream = document.getElementById("c").captureStream(30);
   const record = (mime, name) => { if (!MediaRecorder.isTypeSupported(mime)) return Promise.resolve(name + ": unsupported"); const chunks = []; const r = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 1100000 }); r.ondataavailable = (e) => e.data.size && chunks.push(e.data); const done = new Promise((res) => (r.onstop = async () => { const blob = new Blob(chunks, { type: mime.split(";")[0] }); await fetch("/upload/" + name, { method: "POST", body: blob }); res(name + ": " + blob.size); })); r.start(1000); return { r, done }; };
   const recs = [record('video/mp4;codecs="avc1.640028"', "quoteflow-tutorial.mp4")].filter((x) => x.r);
   const INTRO = 3000, OUTRO = 2500; const start = performance.now(); let i = -1, posterDone = false;
   await new Promise((resolve) => { const tick = () => { const t = performance.now() - start;
-      if (t < INTRO) { card("How to use QuoteFlow", "From first customer to accepted quote in about two minutes"); }
+      if (t < INTRO) { card("How to use GetQuoteFlow", "From first customer to accepted quote in about two minutes"); }
       else if (t < INTRO + m.duration) { const vt = t - INTRO; let j = i; while (j + 1 < m.frames.length && m.frames[j + 1].t <= vt) j++; if (j < 0) j = 0; if (j !== i) { i = j; } ctx.drawImage(bitmaps[i], 0, 0, m.W, m.H);
         if (!posterDone && vt > 1500) { posterDone = true; document.getElementById("c").toBlob((b) => fetch("/upload/poster.jpg", { method: "POST", body: b }), "image/jpeg", 0.86); } }
       else if (t < INTRO + m.duration + OUTRO) { card("You are ready to send your first quote", "Open Help in the sidebar to watch this again"); }

@@ -286,11 +286,11 @@
       // browser or device (unlike the default PKCE code links).
       "template": {
         "confirmation": {
-          "subject": "Confirm your QuoteFlow account",
+          "subject": "Confirm your GetQuoteFlow account",
           "content_path": "./supabase/templates/confirmation.html"
         },
         "recovery": {
-          "subject": "Reset your QuoteFlow password",
+          "subject": "Reset your GetQuoteFlow password",
           "content_path": "./supabase/templates/recovery.html"
         }
       },
