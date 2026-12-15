@@ -13,7 +13,7 @@ export function UserMenu({ email, organizationName }: { email: string; organizat
   const [pending, startTransition] = useTransition();
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="ghost" size="lg" className="max-w-56" />}>
+      <DropdownMenuTrigger render={<Button variant="ghost" size="lg" className="max-w-56 min-w-0 shrink" />}>
         <span className="truncate">{organizationName}</span>
         <ChevronDown aria-hidden className="text-muted-foreground" />
       </DropdownMenuTrigger>

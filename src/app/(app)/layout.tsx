@@ -26,13 +26,13 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b border-border bg-background/95 px-3 backdrop-blur md:px-6">
-          <div className="flex items-center gap-2 md:hidden">
+          <div className="flex shrink-0 items-center gap-2 md:hidden">
             <Suspense fallback={<Skeleton className="size-9" />}>
               <MobileNav />
             </Suspense>
             <Logo />
           </div>
-          <div className="ml-auto">
+          <div className="ml-auto flex min-w-0">
             <Suspense fallback={<Skeleton className="h-8 w-36" />}>
               <CurrentUserMenu />
             </Suspense>

@@ -94,7 +94,7 @@ async function DashboardContent({ searchParams }: PageProps<"/dashboard">) {
                 p.id === period.id ? "bg-background text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground",
               )}
             >
-              {p.label}
+              {p.label.startsWith("Last ") ? <><span className="max-sm:sr-only">Last </span>{p.label.slice(5)}</> : p.label}
             </Link>
           ))}
         </div>
@@ -116,7 +116,7 @@ async function DashboardContent({ searchParams }: PageProps<"/dashboard">) {
       ) : null}
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <section aria-labelledby="chart" className="rounded-xl border border-border bg-card p-5 lg:col-span-2">
+        <section aria-labelledby="chart" className="min-w-0 rounded-xl border border-border bg-card p-5 lg:col-span-2">
           <h2 id="chart" className="text-sm font-semibold">Quoted vs accepted value</h2>
           <p className="mb-4 text-xs text-muted-foreground">By month created, last 6 months</p>
           <ValueChart
@@ -126,7 +126,7 @@ async function DashboardContent({ searchParams }: PageProps<"/dashboard">) {
           />
         </section>
 
-        <section aria-labelledby="by-status" className="rounded-xl border border-border bg-card p-5">
+        <section aria-labelledby="by-status" className="min-w-0 rounded-xl border border-border bg-card p-5">
           <h2 id="by-status" className="mb-3 text-sm font-semibold">Quotes by status</h2>
           <ul className="space-y-2.5">
             {QUOTE_STATUSES.map((status) => (
@@ -144,7 +144,7 @@ async function DashboardContent({ searchParams }: PageProps<"/dashboard">) {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <section aria-labelledby="recent-quotes" className="rounded-xl border border-border bg-card">
+        <section aria-labelledby="recent-quotes" className="min-w-0 rounded-xl border border-border bg-card">
           <div className="flex items-center justify-between border-b border-border px-5 py-3">
             <h2 id="recent-quotes" className="text-sm font-semibold">Recent quotes</h2>
             <Link href="/quotes" className="text-xs text-primary hover:underline">View all</Link>
@@ -165,7 +165,7 @@ async function DashboardContent({ searchParams }: PageProps<"/dashboard">) {
           </ul>
         </section>
 
-        <section aria-labelledby="recent-activity" className="rounded-xl border border-border bg-card">
+        <section aria-labelledby="recent-activity" className="min-w-0 rounded-xl border border-border bg-card">
           <h2 id="recent-activity" className="border-b border-border px-5 py-3 text-sm font-semibold">Recent activity</h2>
           <ul className="divide-y divide-border">
             {activity.map((a) => {
