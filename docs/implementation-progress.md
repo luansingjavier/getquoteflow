@@ -95,3 +95,4 @@ Open product questions the review raised (not changed): adding a teammate by ema
 - Phase 10: per-page loading boundaries, demo seed, docs
 - Review fixes: migration `…000900`, client IP handling, plan fallback
 - Billing moved from Paddle to Stripe: hosted Checkout, customer portal, signed webhook, migration `20261216000100`
+- 2026-12-17: Deployed to Vercel (project `getquoteflow`, https://getquoteflow-eight.vercel.app) with a hosted Supabase project (`getquoteflow`, US East, migrations applied, RLS on all 12 tables). Sign-up and password-reset now pass a redirect to `/auth/confirm` so Supabase's default email templates work on the free tier. Not yet set on the host: service-role key, Stripe keys and webhook, Resend. Not yet tested on the host: sign-up email round trip, sending quotes, billing.

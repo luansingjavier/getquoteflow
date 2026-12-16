@@ -1,5 +1,6 @@
 "use server";
 
+import { appUrl } from "@/lib/env";
 import { redirect } from "next/navigation";
 import { fail, ok, validationFailure, type ActionResult } from "@/lib/action-result";
 import { createClient } from "@/lib/supabase/server";
@@ -41,7 +42,13 @@ export async function signUpAction(input: unknown): Promise<ActionResult> {
   const { error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
-    options: { data: { full_name: parsed.data.fullName } },
+    options: {
+      data: { full_name: parsed.data.fullName },
+      // Used only by Supabase's default email template (hosted free tier,
+      // where custom templates are unavailable). Our own templates link to
+      // /auth/confirm with a token hash and ignore this.
+      emailRedirectTo: `${appUrl()}/auth/confirm?next=/onboarding`,
+    },
   });
   if (error) {
     if (error.status === 429) {
@@ -61,7 +68,9 @@ export async function forgotPasswordAction(input: unknown): Promise<ActionResult
   if (!parsed.success) return validationFailure(parsed.error);
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email);
+  const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
+    redirectTo: `${appUrl()}/auth/confirm?next=/reset-password`,
+  });
   if (error?.status === 429) {
     return fail("Too many attempts. Please wait a moment and try again.");
   }

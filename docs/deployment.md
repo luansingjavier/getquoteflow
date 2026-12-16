@@ -7,7 +7,7 @@ Nothing here has been run for you: no hosted project, domain, or provider accoun
 1. Create a project. Note the project URL, publishable key and service-role (secret) key.
 2. Apply the schema: `npx supabase link --project-ref <ref>` then `npx supabase db push`.
 3. Auth → URL configuration: set **Site URL** to your production URL and add `https://<domain>/**` to redirect URLs.
-4. Auth → Email templates: paste `supabase/templates/confirmation.html` and `recovery.html`. They link to `/auth/confirm?token_hash=…`; the default templates will not work with this app.
+4. Auth → Email templates: paste `supabase/templates/confirmation.html` and `recovery.html`. They link to `/auth/confirm?token_hash=…`; the default templates only work in a limited way. Supabase's free tier does not allow custom templates: there, the default emails are used, their links come back to `/auth/confirm` with a one-time code, and they only work when opened in the same browser that started the sign-up or reset.
 5. Auth → SMTP: configure a custom SMTP sender (Resend SMTP works). The built-in sender is rate limited and for testing only.
 6. Keep "Confirm email" enabled and minimum password length at 8 or more.
 7. Storage: the `logos` bucket and its policies are created by the migrations. Confirm it exists and is public.
